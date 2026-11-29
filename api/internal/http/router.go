@@ -188,6 +188,16 @@ func NewRouter(db *gorm.DB, cfg config.Config) *gin.Engine {
 		u.GET("/pmp-daily/audio/:id", h.DailyAudioGet)
 		u.DELETE("/pmp-daily/audio/:id", h.DailyAudioDelete)
 
+		// English "Daily Speaking": bilingual podcast scripts (AI-written or pasted) + per-line voices
+		u.GET("/speaking-prompt", h.SpeakingPrompt)
+		u.GET("/speaking-tts", handlers.RateLimit(600), h.SpeakingTTS)
+		u.GET("/speaking", h.SpeakingList)
+		u.POST("/speaking", h.SpeakingCreate)
+		u.POST("/speaking/generate", practiceLimit, h.SpeakingGenerate)
+		u.GET("/speaking/:id", h.SpeakingGet)
+		u.PATCH("/speaking/:id", h.SpeakingUpdate)
+		u.DELETE("/speaking/:id", h.SpeakingDelete)
+
 		u.GET("/writing/phrases", h.WritingPhrases)             // phrase bank (Writing page panel)
 		u.POST("/writing/phrases/study", h.StudyWritingPhrases) // add the whole bank to Study
 		u.POST("/writing", h.SubmitWriting)

@@ -326,3 +326,61 @@ func (s *Service) Cleanup(ctx context.Context) {
 		}
 	}
 }
+
+// MaxSpeakText is the longest text Speak accepts (the tts container allows 300).
+const MaxSpeakText = 280
+
+// ErrUnavailable: text-to-speech is off or the tts container failed recently.
+var ErrUnavailable = errors.New("text-to-speech is unavailable")
+
+// SpeakKey identifies the audio of a text in a named voice (Daily Speaking
+// player). Unlike Key it keeps the case: "US" and "us" may be read differently.
+func SpeakKey(voice, text string) string {
+	sum := sha256.Sum256([]byte("speak|" + voice + "|" + text))
+	return hex.EncodeToString(sum[:16])
+}
+
+// Speak returns the WAV of text read in voice (any Edge voice, e.g.
+// vi-VN-HoaiMyNeural), made once and kept in tts_audio like the word audio
+// (unused rows are removed by Cleanup).
+func (s *Service) Speak(ctx context.Context, voice, text string) ([]byte, error) {
+	text = strings.Join(strings.Fields(text), " ")
+	if text == "" || len([]rune(text)) > MaxSpeakText {
+		return nil, fmt.Errorf("text: 1..%d characters", MaxSpeakText)
+	}
+	key := SpeakKey(voice, text)
+	if wav, ok := s.Get(key); ok {
+		return wav, nil
+	}
+	if !s.Enabled() || s.backingOff() {
+		return nil, ErrUnavailable
+	}
+	q := url.Values{"text": {text}, "voice": {voice}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.BaseURL+"/speak?"+q.Encode(), nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := s.HTTP.Do(req)
+	if err != nil {
+		s.failed(text, err)
+		return nil, ErrUnavailable
+	}
+	defer resp.Body.Close()
+	wav, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		// a bad voice name or text is the caller's problem, not an outage
+		if resp.StatusCode >= 500 && resp.StatusCode != http.StatusBadGateway {
+			s.failed(text, fmt.Errorf("tts: HTTP %d", resp.StatusCode))
+		}
+		return nil, fmt.Errorf("tts: HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(wav[:min(len(wav), 200)])))
+	}
+	if len(wav) < 44 || string(wav[:4]) != "RIFF" || string(wav[8:12]) != "WAVE" {
+		return nil, errors.New("tts: not a WAV file")
+	}
+	s.DB.Exec(`INSERT INTO tts_audio (key, text, voice, wav, bytes) VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT (key) DO NOTHING`, key, text, voice, wav, len(wav))
+	return wav, nil
+}

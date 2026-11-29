@@ -201,6 +201,7 @@ const links = computed<NavLink[]>(() => {
     : subjectSlug.value === 'english'
     ? [
         { to: withPrefix('/daily'), label: 'Daily 20', icon: 'bi-calendar-check' },
+        { to: withPrefix('/speaking'), label: 'Daily Speaking', icon: 'bi-mic' },
         { to: withPrefix('/report'), label: 'Report', icon: 'bi-graph-up-arrow' },
       ]
     : isAws
@@ -252,7 +253,7 @@ async function signOut() {
 // one is open.
 // Pages that exist only for certain topics; switching to a topic that lacks the
 // current page drops to that topic's home instead of showing the wrong content.
-const SUBJECT_ONLY_PAGES: Record<string, string[]> = { '/cases': ['pmp'], '/labs': ['pentest'], '/daily-lab': ['pentest'], '/daily': ['pmp', 'english', 'aws'] }
+const SUBJECT_ONLY_PAGES: Record<string, string[]> = { '/cases': ['pmp'], '/labs': ['pentest'], '/daily-lab': ['pentest'], '/daily': ['pmp', 'english', 'aws'], '/speaking': ['english'] }
 function pageAllowedForSubject(rest: string, slug: string): boolean {
   for (const p in SUBJECT_ONLY_PAGES) {
     if (rest === p || rest.startsWith(p + '/')) return SUBJECT_ONLY_PAGES[p].includes(slug)
