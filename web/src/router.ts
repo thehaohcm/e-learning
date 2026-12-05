@@ -52,6 +52,7 @@ const router = createRouter({
         { path: 'cases', component: () => import('./pages/CaseStudies.vue') }, // PMP narrative case studies (read-only)
         { path: 'roleplay', component: () => import('./pages/Roleplay.vue') }, // PMP: play the PM with an AI client (English speaking)
         { path: 'speaking', component: () => import('./pages/Speaking.vue') }, // English: Daily Speaking (bilingual podcast scripts + player)
+        { path: 'extensions', component: () => import('./pages/Extensions.vue') }, // English: download the Bilingual Flow (YouTube shadowing) browser extension
         { path: 'daily', component: () => import('./pages/DailyQuiz.vue') }, // PMP: Daily 20 exam-style questions
         { path: 'daily-lab', component: () => import('./pages/DailyLab.vue') }, // Pentest: Daily Lab (AI methodology flow)
         { path: 'report', component: () => import('./pages/DailyReport.vue') }, // day-over-day strong/weak report + readiness

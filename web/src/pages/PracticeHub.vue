@@ -84,6 +84,17 @@
         </div>
       </div>
 
+      <!-- YouTube shadowing browser extension -->
+      <div v-if="isEnglish" class="col-md-6">
+        <div class="card border-0 shadow-sm h-100 hoverable">
+          <div class="card-body d-flex flex-column">
+            <h5 class="fw-bold"><i class="bi bi-youtube text-danger"></i> YouTube Shadowing</h5>
+            <p class="small text-muted mb-2">Extension cho Chrome/Firefox: nghe từng câu tiếng Anh trên YouTube, rồi nghe bản dịch tiếng Việt, rồi nói theo. Phím N/P/R/S để điều khiển.</p>
+            <router-link to="/extensions" class="btn btn-outline-danger mt-auto align-self-start"><i class="bi bi-download"></i> Tải extension</router-link>
+          </div>
+        </div>
+      </div>
+
       <!-- writing -->
       <div v-if="isEnglish" class="col-md-6">
         <div class="card border-0 shadow-sm h-100 hoverable">

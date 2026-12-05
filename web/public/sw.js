@@ -32,6 +32,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/api/') || url.pathname === '/health') return // always live data
+  // file downloads (extension zips): straight to the network — the navigate
+  // handler below would otherwise store the zip as the cached app shell "/"
+  if (url.pathname.startsWith('/downloads/')) return
 
   // Pages: network first (always the latest version), the cached shell when offline.
   if (req.mode === 'navigate') {

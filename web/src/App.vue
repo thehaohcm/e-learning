@@ -185,6 +185,8 @@ const links = computed<NavLink[]>(() => {
     children: [
       // PMP and AWS surface Cheat sheet top-level (below), so keep it out of "More" there
       ...(isPmp || isAws ? [] : [{ to: withPrefix('/cheatsheet'), label: 'Cheat sheet', icon: 'bi-journal-text' }]),
+      // English: download page for the Bilingual Flow (YouTube shadowing) browser extension
+      ...(subjectSlug.value === 'english' ? [{ to: withPrefix('/extensions'), label: 'YouTube Shadowing', icon: 'bi-youtube' }] : []),
       ...(auth.isAdmin ? [{ to: withPrefix('/courses'), label: 'Courses', icon: 'bi-mortarboard' }] : []),
     ],
   }
@@ -253,7 +255,7 @@ async function signOut() {
 // one is open.
 // Pages that exist only for certain topics; switching to a topic that lacks the
 // current page drops to that topic's home instead of showing the wrong content.
-const SUBJECT_ONLY_PAGES: Record<string, string[]> = { '/cases': ['pmp'], '/labs': ['pentest'], '/daily-lab': ['pentest'], '/daily': ['pmp', 'english', 'aws'], '/speaking': ['english'] }
+const SUBJECT_ONLY_PAGES: Record<string, string[]> = { '/cases': ['pmp'], '/labs': ['pentest'], '/daily-lab': ['pentest'], '/daily': ['pmp', 'english', 'aws'], '/speaking': ['english'], '/extensions': ['english'] }
 function pageAllowedForSubject(rest: string, slug: string): boolean {
   for (const p in SUBJECT_ONLY_PAGES) {
     if (rest === p || rest.startsWith(p + '/')) return SUBJECT_ONLY_PAGES[p].includes(slug)
